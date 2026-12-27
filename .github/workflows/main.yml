@@ -1,0 +1,68 @@
+name: immortalwrt-k2p
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - k2p
+    paths:
+      - .gitattributes
+      - .github/workflows/main.yml
+      - sources.env
+      - scripts/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: immortalwrt-k2p
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/k2p'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout k2p build definition
+        uses: actions/checkout@v7
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+
+      - name: Install ImageBuilder host prerequisites
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo -E apt-get update
+          sudo -E apt-get -y --no-install-recommends install \
+            ca-certificates curl file gawk git libncurses-dev perl python3 \
+            rsync unzip wget xz-utils zstd
+          sudo -E apt-get clean
+
+      - name: Build K2P image with official ImmortalWrt 25.12.2 ImageBuilder
+        id: build
+        run: |
+          set -eu
+          . ./sources.env
+          bash scripts/build-k2p.sh out work
+          echo "release=$IMMORTALWRT_RELEASE" >> "$GITHUB_OUTPUT"
+          echo "release_tag=k2p-$IMMORTALWRT_RELEASE" >> "$GITHUB_OUTPUT"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.build.outputs.release_tag }}
+          path: out/
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        uses: ncipollo/release-action@v1
+        with:
+          tag: ${{ steps.build.outputs.release_tag }}
+          name: "ImmortalWrt Phicomm K2P (${{ steps.build.outputs.release }})"
+          bodyFile: out/build-manifest.txt
+          artifacts: "out/*"
+          allowUpdates: true
+          removeArtifacts: true
+          makeLatest: false
