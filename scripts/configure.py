@@ -88,6 +88,8 @@ def render_config(device_arg: str, version_number: str) -> str:
         [
             "CONFIG_DEVEL=y",
             "CONFIG_BUILD_LOG=y",
+            "CONFIG_IMAGEOPT=y",
+            "CONFIG_LUCI_LANG_zh_Hans=y",
             "CONFIG_IB=y",
             "# CONFIG_IB_STANDALONE is not set",
             "# CONFIG_SDK is not set",

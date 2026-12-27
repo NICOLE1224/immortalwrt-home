@@ -36,6 +36,8 @@ class FilogicScriptsTest(unittest.TestCase):
         text = configure.render_config("all", "master-b84931d")
         errors = verify_mod.verify_config(text, "all")
         self.assertEqual(errors, [])
+        self.assertIn("CONFIG_IMAGEOPT=y", text)
+        self.assertIn("CONFIG_LUCI_LANG_zh_Hans=y", text)
         self.assertIn("CONFIG_PACKAGE_bridger=y", text)
         self.assertIn("CONFIG_PACKAGE_luci=y", text)
         self.assertIn("CONFIG_PACKAGE_avahi-nodbus-daemon=m", text)
