@@ -1,0 +1,133 @@
+name: immortalwrt-filogic
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: Device(s) to build on mediatek/filogic (all builds RAX3000M + EA0326GMP in one run).
+        type: choice
+        default: all
+        options:
+          - all
+          - cmcc_rax3000m
+          - nokia_ea0326gmp
+  push:
+    branches:
+      - filogic
+    paths:
+      - .gitattributes
+      - .github/workflows/main.yml
+      - sources.env
+      - build.sh
+      - scripts/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: immortalwrt-filogic-${{ inputs.device || 'all' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/filogic'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      DEVICE: ${{ inputs.device || 'all' }}
+    steps:
+      - name: Checkout filogic build definition
+        uses: actions/checkout@v7
+
+      - name: Run build-script unit tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+
+      - name: Initialize build environment
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo -E apt-get update
+          sudo rm -rf /opt/hostedtoolcache /opt/ghc /usr/local/.ghcup \
+            /usr/local/lib/android /usr/share/swift /usr/share/dotnet /etc/mysql /etc/php
+          sudo -E apt-get -y --no-install-recommends install \
+            bc bison build-essential bzip2 ca-certificates curl file flex \
+            gawk gettext git jq libelf-dev libncurses-dev libssl-dev \
+            patch perl pigz pkgconf python3 python3-dev python3-setuptools \
+            rsync swig texinfo unzip wget xz-utils zlib1g-dev zstd
+          sudo -E apt-get clean
+          sudo rm -rf /var/lib/apt/lists/*
+          df -h /
+
+      - name: Resolve pinned source metadata
+        id: meta
+        run: |
+          set -eu
+          . ./sources.env
+          version="master-${IMMORTALWRT_SHORT}"
+          release_tag="filogic-${IMMORTALWRT_SHORT}-${DEVICE}"
+          {
+            echo "repo=$IMMORTALWRT_REPO"
+            echo "commit=$IMMORTALWRT_COMMIT"
+            echo "short=$IMMORTALWRT_SHORT"
+            echo "date=$IMMORTALWRT_DATE"
+            echo "version=$version"
+            echo "release_tag=$release_tag"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Clone pinned ImmortalWrt source and feeds
+        run: |
+          set -eu
+          mkdir -p immortalwrt
+          git -C immortalwrt init
+          git -C immortalwrt remote add origin "${{ steps.meta.outputs.repo }}"
+          git -C immortalwrt fetch --depth 1 origin "${{ steps.meta.outputs.commit }}"
+          git -C immortalwrt checkout --detach FETCH_HEAD
+          sh scripts/prepare-feeds.sh immortalwrt
+          (cd immortalwrt && ./scripts/feeds update -a && ./scripts/feeds install -a)
+
+      - name: Configure and verify .config
+        run: |
+          set -eu
+          python3 scripts/configure.py \
+            --source immortalwrt \
+            --device "$DEVICE" \
+            --version-number "${{ steps.meta.outputs.version }}"
+          (cd immortalwrt && make defconfig)
+          python3 scripts/verify-config.py \
+            --config immortalwrt/.config \
+            --device "$DEVICE"
+          (cd immortalwrt && make prereq)
+
+      - name: Build firmware, ImageBuilder, and packages
+        run: |
+          set -eu
+          env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+            bash build.sh immortalwrt "$(nproc)"
+
+      - name: Export release artifacts
+        run: |
+          set -eu
+          python3 scripts/export-artifacts.py \
+            --source immortalwrt \
+            --output out \
+            --device "$DEVICE" \
+            --sources-env sources.env
+          ls -lh out/
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.meta.outputs.release_tag }}
+          path: out/
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        uses: ncipollo/release-action@v1
+        with:
+          tag: ${{ steps.meta.outputs.release_tag }}
+          name: "ImmortalWrt filogic (${{ steps.meta.outputs.date }} / ${{ steps.meta.outputs.short }} / ${{ env.DEVICE }})"
+          bodyFile: out/build-manifest.txt
+          artifacts: "out/*"
+          allowUpdates: true
+          removeArtifacts: true
+          makeLatest: false
