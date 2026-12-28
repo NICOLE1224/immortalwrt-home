@@ -96,7 +96,6 @@ class FilogicScriptsTest(unittest.TestCase):
             (target / rax_img).write_bytes(b"rax-image")
             (target / ea_img).write_bytes(b"ea-image")
             (target / "immortalwrt-mediatek-filogic-nokia_ea0326gmp-preloader.bin").write_bytes(b"bl2")
-            (target / "immortalwrt-imagebuilder-mediatek-filogic.Linux-x86_64.tar.zst").write_bytes(b"ib")
             (target / "packages" / "kmod-dummy.apk").write_bytes(b"kmod")
             (src / "bin" / "packages" / "aarch64_cortex-a53" / "mosdns.apk").write_bytes(b"apk")
             (src / ".config").write_text(configure.render_config("all", "master-b84931d"), encoding="utf-8")

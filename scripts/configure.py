@@ -90,8 +90,9 @@ def render_config(device_arg: str, version_number: str) -> str:
             "CONFIG_BUILD_LOG=y",
             "CONFIG_IMAGEOPT=y",
             "CONFIG_LUCI_LANG_zh_Hans=y",
-            "CONFIG_IB=y",
-            "# CONFIG_IB_STANDALONE is not set",
+            # Keep IB disabled: CONFIG_IB=y forces kernel builds for every filogic
+            # profile and trips on unrelated upstream ltc_vl7m19k with PER_DEVICE_ROOTFS.
+            "# CONFIG_IB is not set",
             "# CONFIG_SDK is not set",
             "# CONFIG_ALL_KMODS is not set",
             "# CONFIG_ALL_NONSHARED is not set",

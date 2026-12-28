@@ -40,7 +40,7 @@ def verify_config(config_text: str, device_arg: str) -> list[str]:
         f"CONFIG_TARGET_{BOARD}": "y",
         "CONFIG_TARGET_MULTI_PROFILE": "y",
         "CONFIG_TARGET_PER_DEVICE_ROOTFS": "y",
-        "CONFIG_IB": "y",
+        "CONFIG_IB": "n",
         "CONFIG_JSON_OVERVIEW_IMAGE_INFO": "y",
     }
     for key, expected in required_flags.items():

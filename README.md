@@ -6,7 +6,7 @@ Pure package-only ImmortalWrt firmware builds tailored for a 3-zone DSA VLAN + w
 
 | Branch | Devices | Upstream Base | Build Method | Release Tag |
 | :--- | :--- | :--- | :--- | :--- |
-| **`filogic`** (default) | CMCC RAX3000M (`cmcc_rax3000m`), Nokia EA0326GMP (`nokia_ea0326gmp`) | ImmortalWrt `master` pinned at `b84931d` (`2026-12-23`, includes `bridger 2026-11-22`, `firewall4 2026-12-23`, flow-offload roaming fixes `279704475`) + all 5 feeds pinned by commit | From-source single toolchain/kernel build with `CONFIG_TARGET_PER_DEVICE_ROOTFS=y` + ImageBuilder + kmods/packages archive | `filogic-b84931d-<device>` |
+| **`filogic`** (default) | CMCC RAX3000M (`cmcc_rax3000m`), Nokia EA0326GMP (`nokia_ea0326gmp`) | ImmortalWrt `master` pinned at `b84931d` (`2026-12-23`, includes `bridger 2026-11-22`, `firewall4 2026-12-23`, flow-offload roaming fixes `279704475`) + all 5 feeds pinned by commit | From-source single toolchain/kernel build with `CONFIG_TARGET_PER_DEVICE_ROOTFS=y` + kmods/packages archive | `filogic-b84931d-<device>` |
 | **`k2p`** | Phicomm K2P (`phicomm_k2p`) | ImmortalWrt `v25.12.2` (stable 25.12, pure DSA, no `bridger`) | Official SHA256-verified ImmortalWrt `25.12.2` ImageBuilder (~2 min) | `k2p-25.12.2` |
 
 ## `filogic` Package Selection
