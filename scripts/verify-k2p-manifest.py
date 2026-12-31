@@ -14,6 +14,7 @@ REQUIRED_INSTALLED = (
     "luci-app-usteer",
     "luci-app-wol",
     "etherwake",
+    "kmod-nft-bridge",
 )
 
 FORBIDDEN_INSTALLED = (

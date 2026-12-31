@@ -7,7 +7,7 @@ See the default [`filogic`](../../tree/filogic) branch for CMCC RAX3000M and Nok
 ## Package Policy
 
 Pure package-only image (no baked-in `files/`):
-- Included: `luci`, `luci-i18n-base-zh-cn`, `wpad-mbedtls` (replaces default `wpad-openssl` for flash headroom while preserving full `802.11r/k/v` + SAE), `usteer`, `luci-app-usteer`, `luci-i18n-usteer-zh-cn`, `luci-app-wol`, `luci-i18n-wol-zh-cn`, `etherwake`.
+- Included: `luci`, `luci-i18n-base-zh-cn`, `wpad-mbedtls` (replaces default `wpad-openssl` for flash headroom while preserving full `802.11r/k/v` + SAE), `usteer`, `luci-app-usteer`, `luci-i18n-usteer-zh-cn`, `luci-app-wol`, `luci-i18n-wol-zh-cn`, `etherwake`, `kmod-nft-bridge`.
 - Verified excluded: `bridger`, `wpad-openssl`, `umdns`, `dawn`, `mosdns`, `luci-app-openclash`, `tailscale`.
 
 ## Triggering Builds

@@ -43,7 +43,7 @@ class K2PScriptsTest(unittest.TestCase):
             for line in (SCRIPT_DIR / "packages.txt").read_text(encoding="utf-8").splitlines()
             if line.strip() and not line.strip().startswith("#")
         ]
-        for req in ("luci", "-wpad-openssl", "wpad-mbedtls", "usteer", "luci-app-wol", "etherwake"):
+        for req in ("luci", "-wpad-openssl", "wpad-mbedtls", "usteer", "luci-app-wol", "etherwake", "kmod-nft-bridge"):
             self.assertIn(req, pkgs)
         for bad in ("bridger", "mosdns", "luci-app-openclash", "tailscale", "umdns", "dawn"):
             self.assertNotIn(bad, pkgs)
@@ -53,6 +53,7 @@ class K2PScriptsTest(unittest.TestCase):
             [
                 "base-files - 1660",
                 "etherwake - 1.09",
+                "kmod-nft-bridge - 6.12.122-r1",
                 "luci - 25.12",
                 "luci-app-usteer - 1",
                 "luci-app-wol - 1",

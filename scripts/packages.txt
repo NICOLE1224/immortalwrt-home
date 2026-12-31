@@ -11,3 +11,4 @@ luci-i18n-usteer-zh-cn
 luci-app-wol
 luci-i18n-wol-zh-cn
 etherwake
+kmod-nft-bridge
