@@ -35,6 +35,11 @@ DEVICE_EXTRA_PACKAGES: dict[str, tuple[str, ...]] = {
     "cmcc_rax3000m": (
         "avahi-nodbus-daemon",
         "mosdns",
+        "geo2txt",
+        "v2ray-geoip",
+        "v2ray-geosite",
+        "luci-app-mosdns",
+        "luci-i18n-mosdns-zh-cn",
         "luci-app-openclash",
         "vlmcsd",
         "luci-app-vlmcsd",

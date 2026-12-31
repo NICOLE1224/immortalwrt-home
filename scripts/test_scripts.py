@@ -43,6 +43,11 @@ class FilogicScriptsTest(unittest.TestCase):
         self.assertIn("CONFIG_PACKAGE_luci=y", text)
         self.assertIn("CONFIG_PACKAGE_avahi-nodbus-daemon=m", text)
         self.assertIn("CONFIG_PACKAGE_mosdns=m", text)
+        self.assertIn("CONFIG_PACKAGE_geo2txt=m", text)
+        self.assertIn("CONFIG_PACKAGE_v2ray-geoip=m", text)
+        self.assertIn("CONFIG_PACKAGE_v2ray-geosite=m", text)
+        self.assertIn("CONFIG_PACKAGE_luci-app-mosdns=m", text)
+        self.assertIn("CONFIG_PACKAGE_luci-i18n-mosdns-zh-cn=m", text)
         self.assertIn("CONFIG_PACKAGE_luci-app-openclash=m", text)
         self.assertIn("CONFIG_PACKAGE_miniupnpd-nftables=m", text)
         self.assertIn("CONFIG_PACKAGE_luci-app-upnp=m", text)
@@ -61,6 +66,11 @@ class FilogicScriptsTest(unittest.TestCase):
         errors = verify_mod.verify_config(text, "nokia_ea0326gmp")
         self.assertEqual(errors, [])
         self.assertIn("# CONFIG_PACKAGE_mosdns is not set", text)
+        self.assertIn("# CONFIG_PACKAGE_geo2txt is not set", text)
+        self.assertIn("# CONFIG_PACKAGE_v2ray-geoip is not set", text)
+        self.assertIn("# CONFIG_PACKAGE_v2ray-geosite is not set", text)
+        self.assertIn("# CONFIG_PACKAGE_luci-app-mosdns is not set", text)
+        self.assertIn("# CONFIG_PACKAGE_luci-i18n-mosdns-zh-cn is not set", text)
         self.assertIn("# CONFIG_PACKAGE_luci-app-openclash is not set", text)
         self.assertIn("# CONFIG_PACKAGE_avahi-nodbus-daemon is not set", text)
         self.assertIn("# CONFIG_PACKAGE_miniupnpd-nftables is not set", text)
@@ -90,6 +100,52 @@ class FilogicScriptsTest(unittest.TestCase):
             self.assertIn("immortalwrt/packages.git^2ae29a3b91592a597af54299b48e99dd47d888fd", feeds_text)
             self.assertIn("immortalwrt/luci.git^d350e7c51abb1a82488bc9c90ba65e4c5604e8b9", feeds_text)
             self.assertIn("openwrt/routing.git^519acc39b13a55272937b13dee6c837c9dba1a8d", feeds_text)
+
+    def test_prepare_custom_packages_replaces_feed_mosdns(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fake_repo = root / "fake-mosdns"
+            for subdir in ("mosdns", "luci-app-mosdns", "geo2txt"):
+                (fake_repo / subdir).mkdir(parents=True)
+                (fake_repo / subdir / "Makefile").write_text(f"PKG_NAME:={subdir}\n", encoding="utf-8")
+
+            subprocess.run(["git", "init", str(fake_repo)], check=True, stdout=subprocess.DEVNULL)
+            subprocess.run(["git", "-C", str(fake_repo), "config", "user.email", "test@example.com"], check=True)
+            subprocess.run(["git", "-C", str(fake_repo), "config", "user.name", "Test"], check=True)
+            subprocess.run(["git", "-C", str(fake_repo), "add", "."], check=True)
+            subprocess.run(
+                ["git", "-C", str(fake_repo), "commit", "-m", "init"],
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+            rev = subprocess.check_output(["git", "-C", str(fake_repo), "rev-parse", "HEAD"], text=True).strip()
+
+            src = root / "immortalwrt"
+            feed_mosdns = src / "feeds" / "packages" / "net" / "mosdns"
+            feed_mosdns.mkdir(parents=True)
+            (feed_mosdns / "Makefile").write_text("PKG_NAME:=mosdns\n", encoding="utf-8")
+            link_dir = src / "package" / "feeds" / "packages"
+            link_dir.mkdir(parents=True)
+            (link_dir / "mosdns").symlink_to("../../../feeds/packages/net/mosdns")
+
+            env = {
+                "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "MOSDNS_REPO": str(fake_repo),
+                "MOSDNS_COMMIT": rev,
+            }
+            subprocess.run(
+                ["sh", str(SCRIPT_DIR / "prepare-custom-packages.sh"), str(src)],
+                check=True,
+                env=env,
+                stdout=subprocess.DEVNULL,
+            )
+
+            self.assertFalse((link_dir / "mosdns").exists())
+            self.assertFalse((link_dir / "mosdns").is_symlink())
+            self.assertFalse(feed_mosdns.exists())
+            self.assertTrue((src / "package" / "custom" / "mosdns" / "mosdns" / "Makefile").is_file())
+            self.assertTrue((src / "package" / "custom" / "mosdns" / "luci-app-mosdns" / "Makefile").is_file())
+            self.assertTrue((src / "package" / "custom" / "mosdns" / "geo2txt" / "Makefile").is_file())
 
     def test_export_artifacts_writes_manifest_and_checksums(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

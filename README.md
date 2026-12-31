@@ -23,7 +23,7 @@ All images use pure `apk`, standard DSA (bridge hardware offloading enabled by d
   - `luci-app-wol`, `luci-i18n-wol-zh-cn`, `etherwake`
 - **RAX3000M only** (per-device rootfs; never installed on EA0326GMP):
   - `avahi-nodbus-daemon`
-  - `mosdns` (official v5 binary; write v5 `/etc/mosdns/config.yaml` after flashing)
+  - `mosdns`, `luci-app-mosdns`, `luci-i18n-mosdns-zh-cn`, `geo2txt`, `v2ray-geoip`, `v2ray-geosite` (pinned `sbwml/luci-app-mosdns` `v5`, replacing upstream `feeds/packages/net/mosdns`; default disabled)
   - `luci-app-openclash` (default disabled; place `mihomo` core under `/etc/openclash/core/` if needed)
   - `vlmcsd`, `luci-app-vlmcsd`, `luci-i18n-vlmcsd-zh-cn`
   - `miniupnpd-nftables`, `luci-app-upnp`, `luci-i18n-upnp-zh-cn`
@@ -50,6 +50,6 @@ Each `filogic` release publishes:
 - Verify installed versions immediately after flashing:
   ```sh
   ubus call system board; uname -r
-  apk list -I | grep -E '^(bridger|firewall4|wpad|mosdns|luci$)'
+  apk list -I | grep -E '^(bridger|firewall4|wpad|mosdns|luci-app-mosdns|geo2txt|luci$)'
   ```
-- Remember to configure `/etc/mosdns/config.yaml` (v5 syntax) before switching `dnsmasq` upstream to `127.0.0.1#5335`.
+- `luci-app-mosdns` is installed with its default `enabled='0'`; configure DNS ports and forwarding in LuCI (or `/etc/config/mosdns`) before enabling it alongside `dnsmasq` / `openclash`.

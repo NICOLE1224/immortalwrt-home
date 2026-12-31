@@ -84,6 +84,7 @@ jobs:
           git -C immortalwrt checkout --detach FETCH_HEAD
           sh scripts/prepare-feeds.sh immortalwrt
           (cd immortalwrt && ./scripts/feeds update -a && ./scripts/feeds install -a)
+          sh scripts/prepare-custom-packages.sh immortalwrt
 
       - name: Configure and verify .config
         run: |
