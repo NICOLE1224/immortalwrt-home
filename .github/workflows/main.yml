@@ -40,7 +40,7 @@ jobs:
             rsync unzip wget xz-utils zstd
           sudo -E apt-get clean
 
-      - name: Build K2P image with official ImmortalWrt 25.12.2 ImageBuilder
+      - name: Build K2P image with official ImmortalWrt 25.12.3 ImageBuilder
         id: build
         run: |
           set -eu

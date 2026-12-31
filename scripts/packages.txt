@@ -1,5 +1,5 @@
-# Pure DSA AP package set for Phicomm K2P (16 MiB SPI-NOR, ImmortalWrt 25.12.2)
-# ImmortalWrt 25.12.2 includes wpad-openssl by default; swap to wpad-mbedtls
+# Pure DSA AP package set for Phicomm K2P (16 MiB SPI-NOR, ImmortalWrt 25.12.3)
+# ImmortalWrt 25.12.3 includes wpad-openssl by default; swap to wpad-mbedtls
 # to keep flash usage comfortable while preserving full 802.11r/k/v + SAE support.
 luci
 luci-i18n-base-zh-cn

@@ -32,10 +32,10 @@ class K2PScriptsTest(unittest.TestCase):
                 continue
             k, v = line.split("=", 1)
             vals[k.strip()] = v.strip().strip('"')
-        self.assertEqual(vals["IMMORTALWRT_RELEASE"], "25.12.2")
+        self.assertEqual(vals["IMMORTALWRT_RELEASE"], "25.12.3")
         self.assertEqual(vals["PROFILE"], "phicomm_k2p")
         self.assertRegex(vals["IMAGEBUILDER_SHA256"], r"^[0-9a-f]{64}$")
-        self.assertTrue(vals["IMAGEBUILDER_URL"].startswith("https://downloads.immortalwrt.org/releases/25.12.2/"))
+        self.assertTrue(vals["IMAGEBUILDER_URL"].startswith("https://downloads.immortalwrt.org/releases/25.12.3/"))
 
     def test_packages_txt_policy(self) -> None:
         pkgs = [

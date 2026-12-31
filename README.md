@@ -1,6 +1,6 @@
 # ImmortalWrt Phicomm K2P (`k2p` branch)
 
-Builds a clean, pure-DSA ImmortalWrt **`v25.12.2`** firmware image for **Phicomm K2P** (`phicomm_k2p`, `ramips/mt7621`, 16 MiB SPI-NOR) using the official SHA256-verified ImmortalWrt `25.12.2` ImageBuilder (~2 minutes on GitHub Actions).
+Builds a clean, pure-DSA ImmortalWrt **`v25.12.3`** firmware image for **Phicomm K2P** (`phicomm_k2p`, `ramips/mt7621`, 16 MiB SPI-NOR) using the official SHA256-verified ImmortalWrt `25.12.3` ImageBuilder (~2 minutes on GitHub Actions).
 
 See the default [`filogic`](../../tree/filogic) branch for CMCC RAX3000M and Nokia EA0326GMP.
 
