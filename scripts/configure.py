@@ -18,6 +18,7 @@ SHARED_BASE_PACKAGES = (
     "dnsmasq-full",
     "wpad-openssl",
     "bridger",
+    "tc-bpf",
     "usteer",
     "luci-app-usteer",
     "luci-i18n-usteer-zh-cn",
@@ -38,6 +39,9 @@ DEVICE_EXTRA_PACKAGES: dict[str, tuple[str, ...]] = {
         "vlmcsd",
         "luci-app-vlmcsd",
         "luci-i18n-vlmcsd-zh-cn",
+        "miniupnpd-nftables",
+        "luci-app-upnp",
+        "luci-i18n-upnp-zh-cn",
     ),
     "nokia_ea0326gmp": (),
 }
@@ -53,6 +57,7 @@ EXCLUDED_PACKAGES = (
     "dawn",
     "luci-app-dawn",
     "luci-i18n-dawn-zh-cn",
+    "miniupnpd-iptables",
 )
 
 

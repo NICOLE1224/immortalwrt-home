@@ -39,13 +39,18 @@ class FilogicScriptsTest(unittest.TestCase):
         self.assertIn("CONFIG_IMAGEOPT=y", text)
         self.assertIn("CONFIG_LUCI_LANG_zh_Hans=y", text)
         self.assertIn("CONFIG_PACKAGE_bridger=y", text)
+        self.assertIn("CONFIG_PACKAGE_tc-bpf=y", text)
         self.assertIn("CONFIG_PACKAGE_luci=y", text)
         self.assertIn("CONFIG_PACKAGE_avahi-nodbus-daemon=m", text)
         self.assertIn("CONFIG_PACKAGE_mosdns=m", text)
         self.assertIn("CONFIG_PACKAGE_luci-app-openclash=m", text)
+        self.assertIn("CONFIG_PACKAGE_miniupnpd-nftables=m", text)
+        self.assertIn("CONFIG_PACKAGE_luci-app-upnp=m", text)
+        self.assertIn("CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=m", text)
         self.assertIn('# CONFIG_PACKAGE_umdns is not set', text)
         self.assertIn('# CONFIG_PACKAGE_dawn is not set', text)
         self.assertIn('# CONFIG_PACKAGE_avahi-dbus-daemon is not set', text)
+        self.assertIn('# CONFIG_PACKAGE_miniupnpd-iptables is not set', text)
         self.assertIn(
             'CONFIG_TARGET_DEVICE_PACKAGES_mediatek_filogic_DEVICE_nokia_ea0326gmp=""',
             text,
@@ -58,6 +63,9 @@ class FilogicScriptsTest(unittest.TestCase):
         self.assertIn("# CONFIG_PACKAGE_mosdns is not set", text)
         self.assertIn("# CONFIG_PACKAGE_luci-app-openclash is not set", text)
         self.assertIn("# CONFIG_PACKAGE_avahi-nodbus-daemon is not set", text)
+        self.assertIn("# CONFIG_PACKAGE_miniupnpd-nftables is not set", text)
+        self.assertIn("# CONFIG_PACKAGE_luci-app-upnp is not set", text)
+        self.assertIn("# CONFIG_PACKAGE_luci-i18n-upnp-zh-cn is not set", text)
 
     def test_verifier_catches_rax_package_leaking_into_base_when_ea_built(self) -> None:
         text = configure.render_config("all", "master-b84931d")
